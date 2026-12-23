@@ -8,14 +8,12 @@ export default function PricingPage() {
     {
       name: "Community / Starter",
       price: "$0",
-      description: "Ideal for individual developers, open-source maintainers, and small study groups.",
+      description: "For individuals and small groups.",
       features: [
-        "Up to 3 collaborative workspaces",
-        "Unlimited documents and folders",
-        "Real-time CRDT multi-user editing",
-        "Live presence & remote cursor awareness",
-        "30 days version history snapshots",
-        "Standard community support",
+        "Real-time multi-user editing",
+        "Live presence and remote cursors",
+        "Version snapshots and restore",
+        "Threaded comments",
       ],
       cta: "Get Started Free",
       href: "/sign-up",
@@ -24,35 +22,29 @@ export default function PricingPage() {
     {
       name: "Pro Team",
       price: "$12",
-      period: "per user / month",
-      description: "Designed for fast-moving engineering teams and product pods requiring deep governance.",
+      period: "per user / month (example)",
+      description: "For teams that need more control over access.",
       features: [
-        "Unlimited workspaces & members",
-        "Unlimited document version retention",
-        "Granular RBAC (Owner, Editor, Commenter, Viewer)",
-        "Time-bound, revocable share links with password protection",
-        "Full-text search across all workspaces",
-        "Priority WebSocket collaboration bandwidth",
-        "Comprehensive audit event export",
+        "Owner, Editor, Commenter and Viewer roles",
+        "Expiring, revocable share links",
+        "Search across your workspaces",
+        "Audit log of document and access changes",
       ],
-      cta: "Start 14-Day Pro Trial",
+      cta: "Get Started Free",
       href: "/sign-up",
       highlighted: true,
     },
     {
       name: "Enterprise",
-      price: "Custom",
-      description: "Dedicated infrastructure, zero-trust isolation, and enterprise compliance guarantees.",
+      price: "Self-hosted",
+      description: "Run SyncSpace on your own infrastructure.",
       features: [
-        "Custom deployment (Self-hosted or Private Cloud)",
-        "Single Sign-On (SAML / Okta / Azure AD)",
-        "Dedicated isolated PostgreSQL & WebSocket cluster",
-        "Custom data retention & deletion policies",
-        "99.99% uptime SLA with 24/7 dedicated engineer",
-        "SOC2 Type II & GDPR compliance reports",
+        "Your own PostgreSQL database",
+        "Your own WebSocket server",
+        "MIT-licensed source code",
       ],
-      cta: "Contact Enterprise Sales",
-      href: "/sign-in",
+      cta: "View Source",
+      href: "https://github.com/San-Dip-Maity/SyncSpace",
       highlighted: false,
     },
   ];
@@ -90,7 +82,7 @@ export default function PricingPage() {
             Simple, Transparent Pricing
           </h1>
           <p className="text-lg text-muted-foreground">
-            No credit card required for our Free tier. Upgrade anytime as your collaborative documentation scales.
+            SyncSpace is a portfolio project. Every feature is free to use, and these plans only show how it could be packaged.
           </p>
         </div>
 

@@ -65,6 +65,7 @@ export default function DocumentEditorPage() {
   const [isShareOpen, setIsShareOpen] = React.useState(false);
   const [openCommentsCount, setOpenCommentsCount] = React.useState(0);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [restoreKey, setRestoreKey] = React.useState(0);
 
   // Load document and current user
   const fetchDocAndUser = React.useCallback(async () => {
@@ -94,6 +95,11 @@ export default function DocumentEditorPage() {
   React.useEffect(() => {
     fetchDocAndUser();
   }, [fetchDocAndUser]);
+
+  const handleVersionRestored = async () => {
+    await fetchDocAndUser();
+    setRestoreKey((key) => key + 1);
+  };
 
   // Load comments count
   const fetchCommentsCount = React.useCallback(async () => {
@@ -169,7 +175,7 @@ export default function DocumentEditorPage() {
     );
   }
 
-  const isReadOnly = document.myRole === "VIEWER";
+  const isReadOnly = document.myRole === "VIEWER" || document.myRole === "COMMENTER";
 
   return (
     <div className="flex-1 flex flex-col h-screen overflow-hidden bg-background">
@@ -345,6 +351,7 @@ export default function DocumentEditorPage() {
             readOnly={isReadOnly}
             currentUser={currentUser}
             collabToken={collabToken}
+            restoreKey={restoreKey}
             onStatusChange={setSyncStatus}
             onCollaboratorsChange={handleCollaboratorsChange}
           />
@@ -364,7 +371,7 @@ export default function DocumentEditorPage() {
         documentId={documentId}
         isOpen={isVersionsOpen}
         onClose={() => setIsVersionsOpen(false)}
-        onVersionRestored={fetchDocAndUser}
+        onVersionRestored={handleVersionRestored}
       />
 
       {/* Share Document Modal */}

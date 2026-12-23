@@ -93,7 +93,7 @@ export default async function LandingPage() {
             </h1>
 
             <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              Sub-millisecond collaborative editing powered by Yjs CRDTs, granular access controls, immutable version snapshots, and threaded discussions.
+              Edit documents together in real time with Yjs CRDTs, document roles, version snapshots and threaded comments.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
@@ -105,7 +105,7 @@ export default async function LandingPage() {
               </Link>
               <Link href="/pricing">
                 <Button variant="outline" size="lg" className="w-full sm:w-auto font-medium">
-                  View Transparent Pricing
+                  View Pricing
                 </Button>
               </Link>
             </div>
@@ -192,10 +192,10 @@ export default async function LandingPage() {
                   <Zap className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">
-                  Sub-millisecond CRDT Sync
+                  Conflict-free editing
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Powered by Yjs and secure WebSockets. Experience true concurrent multi-cursor typing with mathematical convergence guarantees.
+                  Built on Yjs and WebSockets. Several people can type at once, and every copy ends up with the same content.
                 </p>
               </div>
 
@@ -240,10 +240,10 @@ export default async function LandingPage() {
                   <Lock className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">
-                  Zero-Trust Security
+                  Server-side authorization
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Server-side authorization policies, CSP headers, XSS sanitization via DOMPurify, and sliding-window rate limiting.
+                  Access is checked on every request and live connection, with sanitized HTML and rate limiting.
                 </p>
               </div>
 
@@ -255,7 +255,7 @@ export default async function LandingPage() {
                   Threaded Discussions &amp; Comments
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Keep context directly beside your text. Start comment threads, mention team members, and resolve discussions as consensus forms.
+                  Keep context directly beside your text. Start comment threads, reply, and resolve them when the question is settled.
                 </p>
               </div>
             </div>

@@ -15,6 +15,7 @@ import CollaborationCursor from "@tiptap/extension-collaboration-cursor";
 import * as Y from "yjs";
 import { WebsocketProvider } from "y-websocket";
 import { EditorToolbar } from "./editor-toolbar";
+import { seedSharedDocument } from "./seed-shared-document";
 import { CollaboratorUser } from "./collaborator-avatars";
 
 const USER_COLORS = [
@@ -48,6 +49,8 @@ export interface CollaborativeEditorProps {
   };
   shareToken?: string | null;
   collabToken?: string | null;
+  /** Increase after restoring a version to replace the live content with initialContentHtml. */
+  restoreKey?: number;
   onStatusChange?: (status: "synced" | "syncing" | "saved" | "offline") => void;
   onCollaboratorsChange?: (collaborators: CollaboratorUser[]) => void;
 }
@@ -59,6 +62,7 @@ export function CollaborativeEditor({
   currentUser,
   shareToken,
   collabToken,
+  restoreKey = 0,
   onStatusChange,
   onCollaboratorsChange,
 }: CollaborativeEditorProps) {
@@ -216,8 +220,10 @@ export function CollaborativeEditor({
   // Initialize Tiptap Editor
   const editor = useEditor(
     {
+      immediatelyRender: false,
       editable: !readOnly,
-      content: initialContentHtml,
+      // With a live provider the shared document supplies the content (see the seeding effect below).
+      content: provider ? undefined : initialContentHtml,
       extensions: [
         StarterKit.configure({
           history: provider ? false : undefined, // If Yjs is active, Yjs manages history
@@ -260,6 +266,24 @@ export function CollaborativeEditor({
     [provider, readOnly, cursorName, userColor]
   );
 
+  React.useEffect(() => {
+    if (!provider || !editor) return;
+
+    const seedOnceSynced = (isSynced: boolean) => {
+      if (isSynced && !editor.isDestroyed) seedSharedDocument(ydoc, editor, initialContentHtml);
+    };
+    seedOnceSynced(provider.synced);
+    provider.on("sync", seedOnceSynced);
+    return () => provider.off("sync", seedOnceSynced);
+  }, [provider, editor, ydoc, initialContentHtml]);
+
+  const appliedRestoreKeyRef = React.useRef(restoreKey);
+  React.useEffect(() => {
+    if (!editor || appliedRestoreKeyRef.current === restoreKey) return;
+    appliedRestoreKeyRef.current = restoreKey;
+    editor.commands.setContent(initialContentHtml, true);
+  }, [editor, restoreKey, initialContentHtml]);
+
   return (
     <div className="flex flex-col h-full bg-background rounded-lg border border-border shadow-xs overflow-hidden">
       {!readOnly && <EditorToolbar editor={editor} disabled={readOnly} />}
@@ -267,7 +291,7 @@ export function CollaborativeEditor({
       <div className="flex-1 overflow-y-auto px-6 py-8 sm:px-12 sm:py-10 max-w-4xl mx-auto w-full">
         {readOnly && (
           <div className="mb-4 rounded-md bg-muted/60 border border-border px-3 py-1.5 text-xs text-muted-foreground flex items-center justify-between">
-            <span>You have viewer permissions for this document (Read Only).</span>
+            <span>You can read this document but not edit it.</span>
           </div>
         )}
 

@@ -4,7 +4,7 @@
 
 **Real-Time Collaborative Document Platform for Engineering & Product Teams**
 
-[![Next.js 16](https://img.shields.io/badge/Next.js-16.4.3-black?logo=next.js)](https://nextjs.org/)
+[![Next.js 16](https://img.shields.io/badge/Next.js-16.4.5-black?logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19.0.0-blue?logo=react)](https://react.dev/)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-5.x_Strict-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4.x-38B2AC?logo=tailwind-css)](https://tailwindcss.com/)
@@ -14,7 +14,9 @@
 [![Tests](https://img.shields.io/badge/Tests-Vitest_%26_Playwright-success?logo=vitest)](https://vitest.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-*SyncSpace delivers Google Docs-caliber real-time concurrent editing paired with Linear-grade aesthetic calm and Notion-like document organization. Engineered with zero-trust domain authorization, mathematical CRDT convergence, and serverless-compatible resilience.*
+*Edit documents together in real time, with document roles, comments, share links and version history.*
+
+**[Live app](https://sync-space-indol-one.vercel.app)**. The free realtime server sleeps when idle, so the first live connection can take about a minute.
 
 ---
 
@@ -39,15 +41,15 @@
 
 ## 🌟 Overview
 
-SyncSpace is a production-minded web application engineered to solve the complex challenges of real-time multi-user document collaboration. Unlike naive document editors that overwrite content on save, SyncSpace combines:
+SyncSpace is a document editor that several people can use at the same time. Editors that save whole documents overwrite each other; SyncSpace merges edits instead. It combines:
 
-1. **Conflict-Free Replicated Data Types (CRDTs)** via [Yjs](https://github.com/yjs/yjs) to guarantee mathematical convergence across concurrent typists without merge locks.
-2. **Ephemeral Presence Awareness** rendering remote cursor coordinates, text selections, and user colors with sub-50ms latency.
+1. **Conflict-Free Replicated Data Types (CRDTs)** via [Yjs](https://github.com/yjs/yjs) so concurrent edits merge to the same result without locks.
+2. **Ephemeral Presence Awareness** rendering remote cursor coordinates, text selections, and user colors.
 3. **Multi-Tenant Workspace & Folder Hierarchy** ensuring complete isolation of documents between organizations and teams.
 4. **Fine-Grained Document ACLs** supporting Owner, Editor, Commenter, and Viewer roles with server-side validation.
 5. **Non-Destructive Version History** preserving historical document revisions with instantaneous one-click rollbacks.
 6. **Threaded Contextual Discussions** allowing teams to highlight text, post comments, reply in threads, and resolve topics.
-7. **Production Hardening** with Argon2/Bcrypt password hashing, JOSE-signed HttpOnly session cookies, rate limiting, and strict input sanitization.
+7. **Production Hardening** with Bcrypt password hashing, JOSE-signed HttpOnly session cookies, rate limiting, and strict input sanitization.
 
 ---
 
@@ -113,11 +115,11 @@ graph TD
 | **Workspace Isolation** | Multi-tenant organization boundaries with role-based member management (Owner, Admin, Member). |
 | **Hierarchical Folders** | Recursive tree navigation with parent-child relationship validation and cycle prevention. |
 | **Granular Document Sharing** | Document-level permissions (Owner, Editor, Commenter, Viewer) overriding or extending workspace defaults. |
-| **Secure Share Links** | Opaque tokenized links with SHA-256 database storage, optional expiration dates, and configurable access roles. |
+| **Share Links** | Random tokenized links with optional expiration dates, revocation and configurable access roles. |
 | **Threaded Discussions** | Side-panel comment threads with nested replies, author attribution, and thread resolution states. |
 | **Version History** | Snapshot capture with diff previews, author metadata, and non-destructive version restoration. |
 | **Audit Logging** | Immutable server-side audit events recording document mutations, member additions, and permission updates. |
-| **Dark / Light / System Mode** | First-class CSS variable theming with zero layout flash (`next-themes`) and WCAG 2.2 AA compliant contrast. |
+| **Dark / Light / System Mode** | First-class CSS variable theming with zero layout flash (`next-themes`). |
 | **Responsive Design** | Collapsible desktop sidebar transforming into a touch-friendly mobile drawer with clean viewport adaptation. |
 
 ---
@@ -125,7 +127,7 @@ graph TD
 ## 🛠 Tech Stack
 
 ### Frontend & Application Layer
-- **Framework:** Next.js 16.4.3 (App Router, Server Components, Route Handlers)
+- **Framework:** Next.js 16.4.5 (App Router, Server Components, Route Handlers)
 - **Runtime:** React 19.0.0
 - **Language:** TypeScript 5.x (Strict mode enabled)
 - **Styling:** Tailwind CSS v4.0 with semantic CSS variables
@@ -160,10 +162,10 @@ All seeded accounts share the default development password:
 
 | User | Email | Seeded Workspace Role | Document Permission |
 | :--- | :--- | :--- | :--- |
-| **Alice Vance** | `alice@syncspace.dev` | **Workspace Owner** | Full Owner on all team documents |
-| **Bob Martinez** | `bob@syncspace.dev` | **Admin Member** | Editor on Engineering Spec |
-| **Charlie Chen** | `charlie@syncspace.dev` | **Member** | Commenter on Engineering Spec |
-| **Dana Patel** | `dana@syncspace.dev` | **Member** | Viewer on Engineering Spec |
+| **Alice Smith** | `alice@syncspace.dev` | **Workspace Owner** | Full Owner on all team documents |
+| **Bob Jones** | `bob@syncspace.dev` | **Admin Member** | Editor on Engineering Spec |
+| **Charlie Davis** | `charlie@syncspace.dev` | **Member** | Editor through workspace membership |
+| **Dana Lee** | `dana@syncspace.dev` | **Member** | Viewer on Engineering Spec |
 
 > [!TIP]
 > **Two-Client Real-Time Testing:** Open `http://localhost:3000` in your standard browser as Alice, and open an Incognito window as Bob. Open the document **"SyncSpace Engineering Specification"** in both windows to watch live cursor tracking and multi-user typing.
@@ -179,50 +181,36 @@ All seeded accounts share the default development password:
 
 ### 1. Clone & Install Dependencies
 ```bash
-git clone https://github.com/your-username/SyncSpace.git
+git clone https://github.com/San-Dip-Maity/SyncSpace.git
 cd SyncSpace
+cp .env.example .env   # then set AUTH_SECRET
 npm install --legacy-peer-deps
 ```
 
-### 2. Configure Environment Variables
-Copy the example environment configuration:
+### 2. Set `AUTH_SECRET`
+The app refuses to sign sessions without a private secret of at least 32 characters. Generate one and put it in `.env`:
 ```bash
-cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
 ```
-Default `.env` values are pre-tuned for local execution:
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:54329/syncspace?sslmode=disable"
-AUTH_SECRET="syncspace-super-secure-production-secret-min-32-chars-key-2026"
-NEXT_PUBLIC_APP_URL="http://localhost:3000"
-NEXT_PUBLIC_COLLAB_WS_URL="ws://localhost:3001"
-COLLAB_PORT=3001
-NODE_ENV="development"
-```
+The web app and the collaboration server must use the same value.
 
 ### 3. Start Local PostgreSQL Database
 SyncSpace includes an embedded PostgreSQL binary runner that requires **no Docker and no system root/sudo privileges**:
 ```bash
-./scripts/pg.sh start
+npm run db:start
 ```
-*(To inspect database status, run `./scripts/pg.sh status`. To stop, run `./scripts/pg.sh stop`.)*
+Leave it running in its own terminal.
 
-### 4. Push Schema & Seed Synthetic Data
+### 4. Apply Migrations & Seed Synthetic Data
 ```bash
-npm run db:push
+npx prisma migrate deploy
 npm run db:seed
 ```
 
-### 5. Start the Application & Realtime Collaboration Hub
-Open two terminal tabs:
-
-**Tab 1: Next.js Web Application**
+### 5. Start the Application
+`npm run dev` starts the web app and the collaboration server together:
 ```bash
 npm run dev
-```
-
-**Tab 2: Real-time WebSocket Hub**
-```bash
-npm run collab:server
 ```
 
 Navigate to **[http://localhost:3000](http://localhost:3000)** in your browser!
@@ -239,11 +227,10 @@ Navigate to **[http://localhost:3000](http://localhost:3000)** in your browser!
 | **`npm start`** | `next start` | Runs the compiled Next.js production server |
 | **`npm run lint`** | `next lint` | Executes ESLint 9 checks across all source directories |
 | **`npm run test`** | `vitest run` | Runs the automated unit and integration test suite |
-| **`npm run test:e2e`** | `playwright test` | Executes end-to-end multi-browser user journeys |
+| **`npx playwright test`** | `playwright test` | Runs the end-to-end browser tests |
 | **`npm run db:push`** | `prisma db push` | Synchronizes Prisma schema directly with the database |
 | **`npm run db:migrate`** | `prisma migrate dev` | Generates and applies new database migrations |
 | **`npm run db:seed`** | `tsx prisma/seed.ts` | Populates the database with realistic synthetic demo data |
-| **`npm run db:studio`** | `prisma studio` | Opens the visual database management GUI |
 
 ---
 
@@ -256,20 +243,18 @@ Validates input sanitization (XSS filtering), rate-limiting algorithms, Zod requ
 ```bash
 npm run test
 ```
-*Current status:* **24 / 24 Tests Passing (100%)**
+The collaboration server tests open real WebSocket connections to check role enforcement, sync and presence.
 
 ### 2. Linting & Type Checking
 ```bash
 npm run lint
 npx tsc --noEmit
 ```
-*Current status:* **0 Errors, 0 Warnings**
 
 ### 3. Production Build Compilation
 ```bash
 npm run build
 ```
-*Current status:* **36 / 36 Routes compiled successfully (Static & Dynamic App Router)**
 
 ---
 
@@ -287,12 +272,13 @@ SyncSpace includes comprehensive architectural and security deliverables in the 
 
 ## 🌐 Deployment on Free Tiers
 
-SyncSpace can be hosted completely free of charge with high availability:
+SyncSpace can run on free tiers:
 
-1. **Frontend & Server Actions:** Deploy to **Vercel** (connect GitHub repository, add env vars).
+1. **Frontend & Server Actions:** Deploy to **Vercel** and set the environment variables.
 2. **Database:** Deploy to **Neon PostgreSQL** (free tier includes 0.5 GB storage and PgBouncer connection pooling).
 3. **Collaboration WebSocket Hub:** Deploy container or node process to **Render** (free Web Service) or **Fly.io** (free micro VM).
-4. Run production migrations: `npx prisma migrate deploy`.
+4. Set the same `AUTH_SECRET` on both hosts. If they differ, live editing is refused.
+5. Run production migrations: `npx prisma migrate deploy`.
 
 For full step-by-step instructions, see the **[Deployment Guide](./docs/deployment.md)**.
 
@@ -300,8 +286,8 @@ For full step-by-step instructions, see the **[Deployment Guide](./docs/deployme
 
 ## 🔒 Security & Compliance
 
-- **Zero-Trust Access Model:** All document queries and mutations re-validate user permissions server-side.
-- **Cryptographic Protections:** Passwords hashed with Bcrypt (salt rounds 10); sessions signed with HS256 tokens using timing-safe comparisons.
+- **Access checks:** All document queries and mutations re-validate user permissions server-side.
+- **Cryptographic Protections:** Passwords hashed with Bcrypt (salt rounds 10); sessions signed with HS256 tokens. The app will not start signing with a missing or published secret.
 - **Content Security Policy (CSP):** Strict script, frame, and connect-src policies preventing reflected and DOM-based XSS attacks.
 - **Audit Trails:** Critical actions (workspace member removal, share link generation, version restoration) produce immutable `AuditEvent` records.
 

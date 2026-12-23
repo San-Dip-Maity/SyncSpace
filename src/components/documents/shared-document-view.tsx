@@ -48,7 +48,7 @@ export function SharedDocumentView({
   const [isCommentsOpen, setIsCommentsOpen] = React.useState(false);
   const [openCommentsCount, setOpenCommentsCount] = React.useState(0);
 
-  const isReadOnly = shareLink.role === "VIEWER";
+  const isReadOnly = shareLink.role === "VIEWER" || shareLink.role === "COMMENTER";
 
   // Fetch comments count for badge
   const fetchCommentsCount = React.useCallback(async () => {

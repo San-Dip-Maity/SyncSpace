@@ -1,14 +1,10 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import prisma from "@/lib/db/prisma";
+import { getAuthSecret } from "@/lib/auth/secret";
 
 export const SESSION_COOKIE_NAME = "syncspace_session";
 const SESSION_EXPIRATION = "7d";
-
-function getSecretKey(): Uint8Array {
-  const secret = process.env.AUTH_SECRET || "syncspace-super-secure-local-dev-jwt-secret-key-32-chars-long";
-  return new TextEncoder().encode(secret);
-}
 
 export interface SessionPayload {
   userId: string;
@@ -18,7 +14,7 @@ export interface SessionPayload {
 }
 
 export async function createSessionToken(payload: SessionPayload): Promise<string> {
-  const secret = getSecretKey();
+  const secret = getAuthSecret();
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -27,8 +23,9 @@ export async function createSessionToken(payload: SessionPayload): Promise<strin
 }
 
 export async function verifySessionToken(token: string): Promise<SessionPayload | null> {
+  // Outside the try block so a misconfigured secret is an error, not a silent sign-out.
+  const secret = getAuthSecret();
   try {
-    const secret = getSecretKey();
     const { payload } = await jwtVerify(token, secret);
     if (!payload.userId || typeof payload.userId !== "string") {
       return null;
