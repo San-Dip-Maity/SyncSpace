@@ -49,7 +49,13 @@ SyncSpace strictly separates server-side secrets from public client parameters.
 
 ## 3. Step-by-Step Deployment Procedure
 
-### Step 3.1: Database Provisioning (Neon PostgreSQL)
+### Step 3.1: Database Provisioning
+
+The live site uses a Prisma Postgres database named `syncspace-db`, connected to Production in the Vercel project's
+Storage tab. Vercel sets `DATABASE_URL`; the collaboration server on Render needs the same value set by hand. Production
+builds run `npm run db:deploy`, which applies migrations and adds demo data only when the database has no users.
+
+To use Neon instead:
 
 1. Sign up at [neon.tech](https://neon.tech) and create a project named `syncspace-prod`.
 2. Select your preferred AWS region (e.g., `us-east-2` or `eu-central-1`).

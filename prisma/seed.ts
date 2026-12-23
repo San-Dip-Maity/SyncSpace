@@ -5,6 +5,12 @@ import crypto from "crypto";
 const prisma = new PrismaClient();
 
 async function main() {
+  // Used by deployments: seeding deletes everything first, so never touch a database already in use
+  if (process.argv.includes("--if-empty") && (await prisma.user.count()) > 0) {
+    console.log("Database already has users. Skipping the demo seed.");
+    return;
+  }
+
   console.log("Seeding SyncSpace database with synthetic demo data...");
 
   // Clean existing data
